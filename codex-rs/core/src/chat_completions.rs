@@ -358,7 +358,7 @@ async fn process_chat_sse<S>(
     #[derive(Default)]
     struct FunctionCallState {
         name: Option<String>,
-        arguments: String,
+        arguments: Vec<String>,
         call_id: Option<String>,
         active: bool,
     }
@@ -538,7 +538,7 @@ async fn process_chat_sse<S>(
 
                     if let Some(args_fragment) = function.get("arguments").and_then(|a| a.as_str())
                     {
-                        fn_call_state.arguments.push_str(args_fragment);
+                        fn_call_state.arguments.push(args_fragment.to_string());
                     }
                 }
             }
@@ -565,7 +565,8 @@ async fn process_chat_sse<S>(
                         let item = ResponseItem::FunctionCall {
                             id: None,
                             name: fn_call_state.name.clone().unwrap_or_else(|| "".to_string()),
-                            arguments: fn_call_state.arguments.clone(),
+                            arguments: serde_json::to_string_pretty(&fn_call_state.arguments)
+                                .unwrap_or_default(),
                             call_id: fn_call_state.call_id.clone().unwrap_or_else(String::new),
                         };
 
